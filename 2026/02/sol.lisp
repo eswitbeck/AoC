@@ -10,16 +10,19 @@
           do (setf (gethash c s) i))
     s))
 
-(let ((dist 0)
-      (pos #\r))
-  (loop for c across (car *f*)
-        for i = (gethash c *distances*)
-        for p = (gethash pos *distances*)
-        do (progn
-             ;; ugh. It's not quite right but I don't yet see the elegant form
-             (setf dist (+ dist (mod (+ 6 (- i p) ) 6) (if (char= pos c) 6 0)))
-             (setf pos c)))
-  (format t "total distance: ~a~%" dist))
+(defun count-distances (str)
+  (let ((dist 0)
+        (pos #\r))
+    (loop for c across str
+          for i = (gethash c *distances*)
+          for p = (gethash pos *distances*)
+          do (progn
+               ;; ugh. It's not quite right but I don't yet see the elegant form
+               (setf dist (+ dist (mod (+ 6 (- i p) ) 6) (if (char= pos c) 6 0)))
+               (setf pos c)))
+    dist))
+
+(format t "total distance: ~a~%" (count-distances (car *f*)))
 
 (let ((totals (make-hash-table :test #'equal))
       strings)
@@ -31,13 +34,6 @@
   (loop for c across "rvbgyo"
         when (not (null (gethash c totals)))
         do (push (make-string (gethash c totals) :initial-element c) strings))
-  (let ((dist 0)
-        (pos #\r))
-    (loop for c across (apply #'concatenate (cons 'string (reverse strings)))
-          for i = (gethash c *distances*)
-          for p = (gethash pos *distances*)
-          do (progn
-               ;; ugh. It's not quite right but I don't yet see the elegant form
-               (setf dist (+ dist (mod (+ 6 (- i p) ) 6) (if (char= pos c) 6 0)))
-               (setf pos c)))
-    (format t "total distance: ~a~%" dist)))
+  (format t
+          "total distance: ~a~%"
+          (count-distances (apply #'concatenate (cons 'string (reverse strings))))))
